@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management App - Ayan Ghosal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Glow effect */
+        .glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Background patterns */
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Feature cards */
+        .feature-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Tech stack cards */
+        .tech-card {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Gallery */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            height: 300px;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        /* Challenge cards */
+        .challenge-card {
+            background: var(--dark);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .challenge-card:hover {
+            transform: translateX(5px);
+        }
+
+        /* Form inputs */
+        .form-input {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Floating shapes */
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pattern">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full glass z-50 px-6 py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html#projects" class="text-2xl font-bold gradient-text">AG</a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html#projects" class="nav-link text-gray-300 hover:text-white">Projects</a>
+                <a href="ecommerce.html" class="nav-link text-gray-300 hover:text-white">E-commerce</a>
+                <a href="weather.html" class="nav-link text-gray-300 hover:text-white">Weather</a>
+                <a href="index.html#contact" class="nav-link text-gray-300 hover:text-white">Contact</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="index.html#contact" class="hidden md:block btn-primary text-white px-6 py-2 rounded-full">
+                    Hire Me
+                </a>
+                <button class="md:hidden text-white" id="mobile-menu-btn">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass mt-4 mx-6 rounded-lg p-4">
+            <div class="space-y-3">
+                <a href="index.html#projects" class="block text-gray-300 hover:text-white">Projects</a>
+                <a href="ecommerce.html" class="block text-gray-300 hover:text-white">E-commerce</a>
+                <a href="weather.html" class="block text-gray-300 hover:text-white">Weather</a>
+                <a href="index.html#contact" class="block text-gray-300 hover:text-white">Contact</a>
+                <a href="index.html#contact" class="block btn-primary text-white px-6 py-2 rounded-full text-center mt-4">
+                    Hire Me
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Project Header -->
+    <section class="pt-32 pb-20 relative overflow-hidden">
+        <!-- Floating shapes -->
+        <div class="shape w-96 h-96 bg-secondary rounded-full -top-48 -right-48 float-animation"></div>
+        <div class="shape w-64 h-64 bg-primary rounded-full bottom-10 left-10 float-animation" style="animation-delay: 2s;"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center">
+                <div class="inline-block px-4 py-2 bg-secondary/20 text-secondary rounded-full text-sm font-medium mb-6">
+                    Productivity Solution
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Task Management <span class="gradient-text">App</span>
+                </h1>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto mb-10">
+                    A collaborative task management tool with real-time updates, team features, and intuitive interface
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="livedemotask.html" class="btn-primary text-white px-8 py-3 rounded-full">
+                        <i class="fas fa-external-link-alt mr-2"></i>Live Demo
+                    </a>
+                    <a href="#" class="btn-outline text-primary px-8 py-3 rounded-full">
+                        <i class="fab fa-github mr-2"></i>View Code
+                    </a>
+                    <a href="index.html#projects" class="btn-outline text-gray-400 px-8 py-3 rounded-full">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Projects
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Overview -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="card p-10 rounded-2xl">
+                    <h2 class="text-3xl font-bold mb-6 gradient-text">Project Overview</h2>
+                    <div class="space-y-4 text-gray-300">
+                        <p>
+                            The Task Management App is designed to help teams organize, track, and manage their work efficiently. 
+                            With real-time collaboration features, team members can stay synchronized and productive regardless of their location.
+                        </p>
+                        <p>
+                            Built with Vue.js and Firebase, this application offers a seamless experience across devices with 
+                            features like task assignment, progress tracking, file sharing, and team communication. 
+                            The intuitive interface makes it easy for teams to adopt and integrate into their workflow.
+                        </p>
+                        <p>
+                            Whether you're managing personal tasks or coordinating with a large team, this app provides the 
+                            tools you need to stay organized and meet your deadlines. The real-time updates ensure everyone 
+                            is always on the same page, reducing miscommunication and improving productivity.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Key Features</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Powerful features that make task management effortless
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tasks text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Task Management</h3>
+                    <p class="text-gray-400 text-sm">Create, assign, and track tasks with deadlines and priorities</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-users text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Team Collaboration</h3>
+                    <p class="text-gray-400 text-sm">Real-time updates and notifications for team activities</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Progress Tracking</h3>
+                    <p class="text-gray-400 text-sm">Visual progress indicators and analytics dashboard</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-comments text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Team Communication</h3>
+                    <p class="text-gray-400 text-sm">Built-in chat and comment system for discussions</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calendar-alt text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Calendar Integration</h3>
+                    <p class="text-gray-400 text-sm">Sync tasks with calendar and set reminders</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-file-alt text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">File Sharing</h3>
+                    <p class="text-gray-400 text-sm">Attach and share files with tasks and team members</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Mobile App</h3>
+                    <p class="text-gray-400 text-sm">Native mobile apps for iOS and Android</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-secondary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-sync text-secondary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Offline Mode</h3>
+                    <p class="text-gray-400 text-sm">Work offline and sync when connection is available</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Technology Stack</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Technologies used to build this collaborative task management solution
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Frontend</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-vuejs text-3xl text-green-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Vue.js 3</h4>
+                                <p class="text-sm text-gray-400">UI Framework</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-js text-3xl text-yellow-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">JavaScript ES6+</h4>
+                                <p class="text-sm text-gray-400">Programming Language</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-css3-alt text-3xl text-blue-600 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Tailwind CSS</h4>
+                                <p class="text-sm text-gray-400">Styling Framework</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-fire text-3xl text-orange-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Vuex</h4>
+                                <p class="text-sm text-gray-400">State Management</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Backend</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-fire text-3xl text-orange-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Firebase</h4>
+                                <p class="text-sm text-gray-400">BaaS Platform</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-database text-3xl text-yellow-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Firestore</h4>
+                                <p class="text-sm text-gray-400">NoSQL Database</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-lock text-3xl text-red-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Firebase Auth</h4>
+                                <p class="text-sm text-gray-400">Authentication</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-cloud text-3xl text-blue-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Firebase Storage</h4>
+                                <p class="text-sm text-gray-400">File Storage</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Additional Tools</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-bell text-3xl text-purple-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Push Notifications</h4>
+                                <p class="text-sm text-gray-400">Real-time Alerts</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-file-pdf text-3xl text-red-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">PDF Export</h4>
+                                <p class="text-sm text-gray-400">Report Generation</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-calendar text-3xl text-blue-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Calendar API</h4>
+                                <p class="text-sm text-gray-400">Integration</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-mobile-alt text-3xl text-green-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Capacitor</h4>
+                                <p class="text-sm text-gray-400">Mobile Framework</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Gallery -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Project Gallery</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Screenshots showcasing the app's interface and features
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/task-dashboard/800/600.jpg" alt="Dashboard">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Dashboard</h3>
+                            <p class="text-gray-300">Overview of all tasks and projects</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/task-board/800/600.jpg" alt="Kanban Board">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Kanban Board</h3>
+                            <p class="text-gray-300">Drag-and-drop task organization</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/task-detail/800/600.jpg" alt="Task Detail">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Task Detail View</h3>
+                            <p class="text-gray-300">Comprehensive task information</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/team-chat/800/600.jpg" alt="Team Chat">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Team Chat</h3>
+                            <p class="text-gray-300">Real-time team communication</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenges & Solutions -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Challenges & Solutions</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Key challenges faced during development and how they were overcome
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Real-time Synchronization</h3>
+                    <p class="text-gray-300">
+                        Ensuring all team members see updates instantly across devices was a major challenge. 
+                        I implemented Firebase's real-time database with optimized queries and proper data structure. 
+                        Added conflict resolution for simultaneous edits and implemented offline functionality with 
+                        service workers and local storage for seamless synchronization when connection is restored.
+                    </p>
+                </div>
+                
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Performance Optimization</h3>
+                    <p class="text-gray-300">
+                        The app needed to handle large amounts of data while remaining responsive. I implemented 
+                        lazy loading for tasks and comments, optimized Firebase queries with proper indexing, 
+                        and used pagination for large lists. Added virtual scrolling for better performance 
+                        with thousands of tasks and implemented efficient state management with Vuex.
+                    </p>
+                </div>
+                
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Cross-platform Consistency</h3>
+                    <p class="text-gray-300">
+                        Maintaining a consistent experience across web and mobile platforms was challenging. 
+                        I used Capacitor to build native mobile apps from the same codebase, implemented 
+                        responsive design principles, and created a shared component library. Added 
+                        platform-specific optimizations while maintaining feature parity across all devices.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Other Projects -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Other Projects</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Explore more of my work
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <a href="ecommerce.html" class="card p-6 rounded-2xl block hover:no-underline">
+                    <div class="flex items-start">
+                        <div class="w-16 h-16 bg-purple-500/20 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-shopping-cart text-purple-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">E-commerce Platform</h3>
+                            <p class="text-gray-400 text-sm">Full-stack e-commerce with payment integration</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="weather.html" class="card p-6 rounded-2xl block hover:no-underline">
+                    <div class="flex items-start">
+                        <div class="w-16 h-16 bg-green-500/20 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-cloud-sun text-green-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Weather Dashboard</h3>
+                            <p class="text-gray-400 text-sm">Interactive weather forecasts with maps</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <a href="index.html#projects" class="btn-primary text-white px-8 py-3 rounded-full inline-flex items-center mb-6">
+                    <i class="fas fa-th-large mr-2"></i>View All Projects
+                </a>
+                <p class="text-gray-400">
+                    &copy; 2025 Ayan Ghosal. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white p-3 rounded-full shadow-lg hover:bg-primary-dark transition-all hidden">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking on a link
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+
+        // Back to top button
+        const backToTopBtn = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('hidden');
+            } else {
+                backToTopBtn.classList.add('hidden');
+            }
+        });
+        
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add animation on scroll
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.card, .feature-card, .tech-card, .challenge-card');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+
+        // Set initial state for animated elements
+        document.querySelectorAll('.card, .feature-card, .tech-card, .challenge-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease-out';
+        });
+
+        window.addEventListener('scroll', animateOnScroll);
+        animateOnScroll(); // Run once on load
+    </script>
+</body>
+</html>

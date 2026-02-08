@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Platform - Ayan Ghosal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Glow effect */
+        .glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Background patterns */
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Feature cards */
+        .feature-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Tech stack cards */
+        .tech-card {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Gallery */
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            height: 300px;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 1.5rem;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        /* Challenge cards */
+        .challenge-card {
+            background: var(--dark);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .challenge-card:hover {
+            transform: translateX(5px);
+        }
+
+        /* Form inputs */
+        .form-input {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Floating shapes */
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-pattern">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full glass z-50 px-6 py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold gradient-text">AG</a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="index.html" class="nav-link text-gray-300 hover:text-white">Projects</a>
+                <a href="taskmanager.html" class="nav-link text-gray-300 hover:text-white">Task App</a>
+                <a href="weather.html" class="nav-link text-gray-300 hover:text-white">Weather</a>
+                <a href="index.html#contact" class="nav-link text-gray-300 hover:text-white">Contact</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="hidden md:block btn-primary text-white px-6 py-2 rounded-full">
+                    Hire Me
+                </a>
+                <button class="md:hidden text-white" id="mobile-menu-btn">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass mt-4 mx-6 rounded-lg p-4">
+            <div class="space-y-3">
+                <a href="index.html" class="block text-gray-300 hover:text-white">Projects</a>
+                <a href="taskmanager.html" class="block text-gray-300 hover:text-white">Task App</a>
+                <a href="weather.html" class="block text-gray-300 hover:text-white">Weather</a>
+                <a href="index.html" class="block text-gray-300 hover:text-white">Contact</a>
+                <a href="index.html" class="block btn-primary text-white px-6 py-2 rounded-full text-center mt-4">
+                    Hire Me
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Project Header -->
+    <section class="pt-32 pb-20 relative overflow-hidden">
+        <!-- Floating shapes -->
+        <div class="shape w-96 h-96 bg-primary rounded-full -top-48 -right-48 float-animation"></div>
+        <div class="shape w-64 h-64 bg-secondary rounded-full bottom-10 left-10 float-animation" style="animation-delay: 2s;"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center">
+                <div class="inline-block px-4 py-2 bg-primary/20 text-primary rounded-full text-sm font-medium mb-6">
+                    E-commerce Solution
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    E-commerce <span class="gradient-text">Platform</span>
+                </h1>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto mb-10">
+                    A full-stack e-commerce solution with secure payment integration, admin dashboard, and seamless user experience
+                </p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="livedemoecom.html" class="btn-primary text-white px-8 py-3 rounded-full">
+                        <i class="fas fa-external-link-alt mr-2"></i>Live Demo
+                    </a>
+                    <a href="#" class="btn-outline text-primary px-8 py-3 rounded-full">
+                        <i class="fab fa-github mr-2"></i>View Code
+                    </a>
+                    <a href="index.html" class="btn-outline text-gray-400 px-8 py-3 rounded-full">
+                        <i class="fas fa-arrow-left mr-2"></i>Back to Projects
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Overview -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="card p-10 rounded-2xl">
+                    <h2 class="text-3xl font-bold mb-6 gradient-text">Project Overview</h2>
+                    <div class="space-y-4 text-gray-300">
+                        <p>
+                            This e-commerce platform is a comprehensive solution designed to provide businesses with a powerful online selling platform. 
+                            Built with modern web technologies, it offers a seamless shopping experience for customers and robust management tools for administrators.
+                        </p>
+                        <p>
+                            The platform includes features like user authentication, product catalog management, shopping cart functionality, 
+                            secure payment processing, order tracking, inventory management, and an intuitive admin dashboard. 
+                            It's designed to scale with your business and handle high traffic volumes efficiently.
+                        </p>
+                        <p>
+                            With a focus on user experience and performance, this platform ensures fast loading times, 
+                            intuitive navigation, and a mobile-responsive design that works flawlessly across all devices.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Features -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Key Features</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Powerful features that make this e-commerce platform stand out
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">User Authentication</h3>
+                    <p class="text-gray-400 text-sm">Secure registration and login with JWT tokens and password encryption</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shopping-cart text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Shopping Cart</h3>
+                    <p class="text-gray-400 text-sm">Persistent cart with real-time updates and quantity management</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-credit-card text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Payment Integration</h3>
+                    <p class="text-gray-400 text-sm">Stripe integration with multiple payment methods and secure processing</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tachometer-alt text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Admin Dashboard</h3>
+                    <p class="text-gray-400 text-sm">Comprehensive admin panel for products, orders, and users</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-search text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Advanced Search</h3>
+                    <p class="text-gray-400 text-sm">Powerful search with filters and sorting capabilities</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-star text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Reviews & Ratings</h3>
+                    <p class="text-gray-400 text-sm">Customer reviews with rating system and moderation</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-mobile-alt text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Mobile Responsive</h3>
+                    <p class="text-gray-400 text-sm">Fully responsive design for all devices and screen sizes</p>
+                </div>
+                
+                <div class="feature-card p-6 rounded-2xl text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-chart-line text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">Analytics</h3>
+                    <p class="text-gray-400 text-sm">Sales analytics and reporting for business insights</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Technology Stack</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Technologies used to build this powerful e-commerce platform
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Frontend</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-react text-3xl text-blue-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">React.js</h4>
+                                <p class="text-sm text-gray-400">UI Library</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-js text-3xl text-yellow-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">JavaScript ES6+</h4>
+                                <p class="text-sm text-gray-400">Programming Language</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-css3-alt text-3xl text-blue-600 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Tailwind CSS</h4>
+                                <p class="text-sm text-gray-400">Styling Framework</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-shopping-bag text-3xl text-purple-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Redux</h4>
+                                <p class="text-sm text-gray-400">State Management</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Backend</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-node text-3xl text-green-600 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Node.js</h4>
+                                <p class="text-sm text-gray-400">Runtime Environment</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-server text-3xl text-gray-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Express.js</h4>
+                                <p class="text-sm text-gray-400">Web Framework</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-database text-3xl text-green-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">MongoDB</h4>
+                                <p class="text-sm text-gray-400">Database</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-lock text-3xl text-red-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">JWT</h4>
+                                <p class="text-sm text-gray-400">Authentication</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-6 text-center">Tools & Services</h3>
+                    <div class="space-y-4">
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-stripe text-3xl text-blue-600 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Stripe API</h4>
+                                <p class="text-sm text-gray-400">Payment Processing</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-cloud text-3xl text-blue-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Cloudinary</h4>
+                                <p class="text-sm text-gray-400">Image Management</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fas fa-envelope text-3xl text-red-500 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Nodemailer</h4>
+                                <p class="text-sm text-gray-400">Email Service</p>
+                            </div>
+                        </div>
+                        <div class="tech-card p-4 rounded-xl flex items-center">
+                            <i class="fab fa-docker text-3xl text-blue-400 mr-4"></i>
+                            <div>
+                                <h4 class="font-medium">Docker</h4>
+                                <p class="text-sm text-gray-400">Containerization</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Gallery -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Project Gallery</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Screenshots showcasing the platform's interface and features
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="gallery-item">
+                    <img src="ecomhome.jpeg" alt="Homepage">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Homepage</h3>
+                            <p class="text-gray-300">Clean and modern homepage design</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="ecomproduct.jpeg" alt="Product Page">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Product Page</h3>
+                            <p class="text-gray-300">Detailed product information display</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="shopcart.jpeg" alt="Shopping Cart">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Shopping Cart</h3>
+                            <p class="text-gray-300">Intuitive cart management interface</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="gallery-item">
+                    <img src="https://picsum.photos/seed/ecommerce-admin/800/600.jpg" alt="Admin Dashboard">
+                    <div class="gallery-overlay">
+                        <div>
+                            <h3 class="text-xl font-semibold text-white mb-1">Admin Dashboard</h3>
+                            <p class="text-gray-300">Powerful admin control panel</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenges & Solutions -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Challenges & Solutions</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Key challenges faced during development and how they were overcome
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Payment Security</h3>
+                    <p class="text-gray-300">
+                        Implementing secure payment processing was a critical challenge. I integrated Stripe's secure payment API 
+                        with proper validation, error handling, and PCI compliance. Added multi-factor authentication for 
+                        admin access and implemented end-to-end encryption for sensitive data.
+                    </p>
+                </div>
+                
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Performance Optimization</h3>
+                    <p class="text-gray-300">
+                        The platform needed to handle high traffic volumes while maintaining fast load times. I implemented 
+                        lazy loading for images, code splitting for JavaScript bundles, server-side rendering for critical pages, 
+                        and optimized database queries. Added CDN integration and caching strategies that reduced load times by 60%.
+                    </p>
+                </div>
+                
+                <div class="challenge-card p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-3">Real-time Inventory</h3>
+                    <p class="text-gray-300">
+                        Managing real-time inventory across multiple sales channels was complex. I developed a synchronized 
+                        inventory system using WebSockets for real-time updates, implemented automated stock alerts, 
+                        and created a centralized inventory management system that updates stock levels immediately after purchases.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Other Projects -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 gradient-text">Other Projects</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Explore more of my work
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <a href="taskmanager.html" class="card p-6 rounded-2xl block hover:no-underline">
+                    <div class="flex items-start">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-tasks text-blue-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Task Management App</h3>
+                            <p class="text-gray-400 text-sm">Collaborative task management with real-time updates</p>
+                        </div>
+                    </div>
+                </a>
+                
+                <a href="weather.html" class="card p-6 rounded-2xl block hover:no-underline">
+                    <div class="flex items-start">
+                        <div class="w-16 h-16 bg-green-500/20 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                            <i class="fas fa-cloud-sun text-green-500 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">Weather Dashboard</h3>
+                            <p class="text-gray-400 text-sm">Interactive weather forecasts with maps</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <a href="index.html" class="btn-primary text-white px-8 py-3 rounded-full inline-flex items-center mb-6">
+                    <i class="fas fa-th-large mr-2"></i>View All Projects
+                </a>
+                <p class="text-gray-400">
+                    &copy; 2025 Ayan Ghosal. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top button -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white p-3 rounded-full shadow-lg hover:bg-primary-dark transition-all hidden">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking on a link
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+
+        // Back to top button
+        const backToTopBtn = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.remove('hidden');
+            } else {
+                backToTopBtn.classList.add('hidden');
+            }
+        });
+        
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add animation on scroll
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.card, .feature-card, .tech-card, .challenge-card');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        };
+
+        // Set initial state for animated elements
+        document.querySelectorAll('.card, .feature-card, .tech-card, .challenge-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease-out';
+        });
+
+        window.addEventListener('scroll', animateOnScroll);
+        animateOnScroll(); // Run once on load
+    </script>
+</body>
+</html>

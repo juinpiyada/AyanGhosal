@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management App - Live Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glass effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Task card */
+        .task-card {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Kanban column */
+        .kanban-column {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            min-height: 400px;
+        }
+
+        /* Task item */
+        .task-item {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .task-item.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        /* Priority badges */
+        .priority-high {
+            background: var(--accent);
+            color: white;
+        }
+
+        .priority-medium {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .priority-low {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Navigation */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Tab */
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+
+        .tab-button {
+            background: transparent;
+            border: 2px solid transparent;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            border-color: var(--primary);
+        }
+
+        .tab-button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: var(--dark);
+            margin: 5% auto;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .close:hover {
+            color: var(--light);
+        }
+
+        /* Chat message */
+        .chat-message {
+            background: var(--dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            max-width: 80%;
+        }
+
+        .chat-message.sent {
+            background: var(--primary);
+            margin-left: auto;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Drag and drop */
+        .drag-over {
+            background: rgba(99, 102, 241, 0.1);
+            border: 2px dashed var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="glass px-6 py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-6">
+                <a href="taskmanager.html" class="text-2xl font-bold gradient-text">Task Manager Demo</a>
+                <span class="text-gray-400">|</span>
+                <a href="index.html#projects" class="nav-link text-gray-300 hover:text-white">Portfolio</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="notification-btn" class="relative">
+                    <i class="fas fa-bell text-2xl text-gray-300 hover:text-white transition-colors"></i>
+                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <button id="user-btn" class="text-gray-300 hover:text-white transition-colors">
+                    <i class="fas fa-user text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <h1 class="text-5xl font-bold mb-4 gradient-text">Task Management App</h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">Collaborate, organize, and achieve your goals with our demo</p>
+        </section>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-center mb-8">
+            <button class="tab-button active mx-2" onclick="showTab('kanban')">Kanban Board</button>
+            <button class="tab-button mx-2" onclick="showTab('tasks')">Task List</button>
+            <button class="tab-button mx-2" onclick="showTab('team')">Team Chat</button>
+        </div>
+
+        <!-- Kanban Board Tab -->
+        <div id="kanban-tab" class="tab active">
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- To Do Column -->
+                <div class="kanban-column">
+                    <div class="p-4 border-b border-gray-700">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-circle text-red-500 mr-2"></i>
+                            To Do
+                        </h3>
+                    </div>
+                    <div class="p-4" id="todo-column" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="task-item" draggable="true" ondragstart="drag(event)" data-task-id="1">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold">Design Homepage</h4>
+                                <span class="priority-high text-xs px-2 py-1 rounded">High</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-2">Create wireframes and mockups for the new homepage design</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://picsum.photos/seed/user1/30/30.jpg" alt="User" class="w-6 h-6 rounded-full">
+                                    <span class="text-sm">Ayan Ghosal</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Due: Tomorrow</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="task-item" draggable="true" ondragstart="drag(event)" data-task-id="2">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-semibold">Setup Database</h4>
+                            <span class="priority-medium text-xs px-2 py-1 rounded">Medium</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-2">Configure database schema and relationships</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <img src="https://picsum.photos/seed/user2/30/30.jpg" alt="User" class="w-6 h-6 rounded-full">
+                                    <span class="text-sm">Tushar Dey</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Due: Next Week</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- In Progress Column -->
+                <div class="kanban-column">
+                    <div class="p-4 border-b border-gray-700">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-circle text-yellow-500 mr-2"></i>
+                            In Progress
+                        </h3>
+                    </div>
+                    <div class="p-4" id="progress-column" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="task-item" draggable="true" ondragstart="drag(event)" data-task-id="3">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold">Implement API</h4>
+                                <span class="priority-high text-xs px-2 py-1 rounded">High</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-2">Create RESTful endpoints for user management</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://picsum.photos/seed/user3/30/30.jpg" alt="User" class="w-6 h-6 rounded-full">
+                                    <span class="text-sm">Juin Piyada</span>
+                                </div>
+                                <span class="text-xs text-gray-500">Due: In 2 Days</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Done Column -->
+                <div class="kanban-column">
+                    <div class="p-4 border-b border-gray-700">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-circle text-green-500 mr-2"></i>
+                            Done
+                        </h3>
+                    </div>
+                    <div class="p-4" id="done-column" ondrop="drop(event)" ondragover="allowDrop(event)">
+                        <div class="task-item" draggable="true" ondragstart="drag(event)" data-task-id="4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold">Create Project Repo</h4>
+                                <span class="priority-low text-xs px-2 py-1 rounded">Low</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-2">Initialize Git repository and setup project structure</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <img src="https://picsum.photos/seed/user4/30/30.jpg" alt="User" class="w-6 h-6 rounded-full">
+                                        <span class="text-sm">Sarah Wilson</span>
+                                    </div>
+                                    <span class="text-xs text-gray-500">Completed</span>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-gray-400 hover:text-white">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                    <button class="text-gray-400 hover:text-white">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task List Tab -->
+        <div id="tasks-tab" class="tab">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold">All Tasks</h2>
+                    <button onclick="document.getElementById('task-modal').style.display='block'" class="btn-primary text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-plus mr-2"></i>Add Task
+                    </button>
+                </div>
+                
+                <div class="space-y-4" id="task-list">
+                    <!-- Tasks will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Chat Tab -->
+        <div id="team-tab" class="tab">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center">Team Chat</h2>
+                
+                <div class="bg-gray-800 rounded-lg p-6 h-96 overflow-y-auto" id="chat-container">
+                    <!-- Chat messages will be added here -->
+                </div>
+                
+                <div class="mt-6 flex space-x-4">
+                    <input type="text" id="chat-input" placeholder="Type a message..." 
+                           class="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
+                    <button onclick="sendMessage()" class="btn-primary text-white px-6 py-2 rounded-lg">
+                        <i class="fas fa-paper-plane mr-2"></i>Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">Add New Task</h2>
+            <form onsubmit="addTask(event)">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Task Title</label>
+                        <input type="text" id="task-title" required 
+                               class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Description</label>
+                        <textarea id="task-description" rows="3" required
+                                  class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Priority</label>
+                        <select id="task-priority" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Assign To</label>
+                        <select id="task-assignee" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
+                            <option value="Ayan Ghosal">Ayan Ghosal</option>
+                            <option value="Tushar Dey">Tushar Dey</option>
+                            <option value="Juin Piyada">Juin Piyada</option>
+                            <option value="Sarah Wilson">Sarah Wilson</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Due Date</label>
+                        <input type="date" id="task-due" required
+                               class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary">
+                    </div>
+                    <button type="submit" class="w-full btn-primary text-white py-2 rounded-lg">
+                        Add Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 class="text-2xl font-bold mb-4">User Account</h2>
+            <p class="text-gray-400 mb-6">This is a demo. In a real application, users can log in or register here.</p>
+            <div class="flex space-x-4">
+                <button class="btn-primary text-white px-6 py-2 rounded-lg">Login</button>
+                <button class="border border-gray-600 text-gray-300 px-6 py-2 rounded-lg">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <span id="notification-text"></span>
+    </div>
+
+    <script>
+        // Sample tasks data
+        const tasks = [
+            {
+                id: 1,
+                title: "Design Homepage",
+                description: "Create wireframes and mockups for the new homepage design",
+                priority: "high",
+                assignee: "Ayan Ghosal",
+                dueDate: "2024-01-20",
+                status: "todo"
+            },
+            {
+                id: 2,
+                title: "Setup Database",
+                description: "Configure database schema and relationships",
+                priority: "medium",
+                assignee: "Tushar Dey",
+                dueDate: "2024-01-25",
+                status: "todo"
+            },
+            {
+                id: 3,
+                title: "Implement API",
+                description: "Create RESTful endpoints for user management",
+                priority: "high",
+                assignee: "Juin Piyada",
+                dueDate: "2024-01-22",
+                status: "progress"
+            },
+            {
+                id: 4,
+                title: "Create Project Repo",
+                description: "Initialize Git repository and setup project structure",
+                priority: "low",
+                assignee: "Sarah Wilson",
+                dueDate: "2024-01-15",
+                status: "done"
+            }
+        ];
+
+        // Tab functionality
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'tasks') {
+                renderTaskList();
+            } else if (tabName === 'team') {
+                renderChat();
+            }
+        }
+
+        // Render task list
+        function renderTaskList() {
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const priorityClass = `priority-${task.priority}`;
+                const statusIcon = task.status === 'done' ? 'fas fa-check-circle text-green-500' : 
+                                  task.status === 'progress' ? 'fas fa-clock text-yellow-500' : 
+                                  'fas fa-circle text-gray-500';
+                
+                taskList.innerHTML += `
+                    <div class="task-card rounded-lg p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-xl font-semibold mb-2">${task.title}</h3>
+                                <p class="text-gray-400">${task.description}</p>
+                            </div>
+                            <span class="${priorityClass} text-xs px-3 py-1 rounded-full">${task.priority}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center space-x-2">
+                                    <i class="${statusIcon}"></i>
+                                    <img src="https://picsum.photos/seed/user${task.id}/30/30.jpg" alt="User" class="w-8 h-8 rounded-full">
+                                    <span class="text-sm">${task.assignee}</span>
+                                </div>
+                                <span class="text-sm text-gray-500">Due: ${new Date(task.dueDate).toLocaleDateString()}</span>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="editTask(${task.id})" class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteTask(${task.id})" class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Render chat
+        function renderChat() {
+            const chatContainer = document.getElementById('chat-container');
+            chatContainer.innerHTML = `
+                <div class="chat-message">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="https://picsum.photos/seed/user1/30/30.jpg" alt="User" class="w-8 h-8 rounded-full">
+                        <span class="font-semibold">Ayan Ghosal</span>
+                    </div>
+                    <p>Welcome to the team chat! How's everyone doing?</p>
+                </div>
+                <div class="chat-message sent">
+                    <p>Great! I'm working on the homepage design. Almost done with the wireframes.</p>
+                </div>
+                <div class="chat-message">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <img src="https://picsum.photos/seed/user2/30/30.jpg" alt="User" class="w-8 h-8 rounded-full">
+                        <span class="font-semibold">Jane Smith</span>
+                    </div>
+                    <p>That's awesome! Let me know if you need any help with the design.</p>
+                </div>
+            `;
+        }
+
+        // Drag and drop functionality
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.dataset.taskId);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const taskId = ev.dataTransfer.getData("text");
+            const taskElement = document.querySelector(`[data-task-id="${taskId}"]`);
+            
+            if (taskElement) {
+                ev.currentTarget.appendChild(taskElement);
+                
+                // Update task status
+                const status = ev.currentTarget.id.replace('-column', '');
+                const task = tasks.find(t => t.id == taskId);
+                if (task) {
+                    task.status = status;
+                }
+            }
+        }
+
+        // Add task
+        function addTask(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('task-title').value;
+            const description = document.getElementById('task-description').value;
+            const priority = document.getElementById('task-priority').value;
+            const assignee = document.getElementById('task-assignee').value;
+            const dueDate = document.getElementById('task-due').value;
+            
+            const newTask = {
+                id: tasks.length + 1,
+                title,
+                description,
+                priority,
+                assignee,
+                dueDate,
+                status: 'todo'
+            };
+            
+            tasks.push(newTask);
+            
+            // Add to todo column
+            const todoColumn = document.getElementById('todo-column');
+            const priorityClass = `priority-${priority}`;
+            
+            todoColumn.innerHTML += `
+                <div class="task-item" draggable="true" ondragstart="drag(event)" data-task-id="${newTask.id}">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-semibold">${title}</h4>
+                        <span class="${priorityClass} text-xs px-2 py-1 rounded">${priority}</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-2">${description}</p>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://picsum.photos/seed/user${newTask.id}/30/30.jpg" alt="User" class="w-6 h-6 rounded-full">
+                            <span class="text-sm">${assignee}</span>
+                        </div>
+                        <span class="text-xs text-gray-500">Due: ${new Date(dueDate).toLocaleDateString()}</span>
+                    </div>
+                        <div class="flex space-x-2">
+                            <button class="text-gray-400 hover:text-white">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-gray-400 hover:text-white">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Close modal
+            document.getElementById('task-modal').style.display = 'none';
+            
+            // Reset form
+            event.target.reset();
+            
+            // Show notification
+            showNotification('Task added successfully!');
+        }
+
+        // Edit task (placeholder)
+        function editTask(taskId) {
+            showNotification('Edit functionality would open a modal in a real application');
+        }
+
+        // Delete task
+        function deleteTask(taskId) {
+            const taskIndex = tasks.findIndex(t => t.id === taskId);
+            if (taskIndex > -1) {
+                tasks.splice(taskIndex, 1);
+                renderTaskList();
+                showNotification('Task deleted successfully!');
+            }
+        }
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatContainer = document.getElementById('chat-container');
+                
+                chatContainer.innerHTML += `
+                    <div class="chat-message sent">
+                        <p>${message}</p>
+                    </div>
+                `;
+                
+                input.value = '';
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                
+                // Simulate response
+                setTimeout(() => {
+                    chatContainer.innerHTML += `
+                        <div class="chat-message">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <img src="https://picsum.photos/seed/bot/30/30.jpg" alt="Bot" class="w-8 h-8 rounded-full">
+                                <span class="font-semibold">TaskBot</span>
+                            </div>
+                            <p>Thanks for your message! I'll make sure the team sees it.</p>
+                        </div>
+                    `;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Modal functionality
+        const taskModal = document.getElementById('task-modal');
+        const userModal = document.getElementById('user-modal');
+        const userBtn = document.getElementById('user-btn');
+        const notificationBtn = document.getElementById('notification-btn');
+        const closeBtns = document.getElementsByClassName('close');
+
+        userBtn.onclick = function() {
+            userModal.style.display = 'block';
+        };
+
+        notificationBtn.onclick = function() {
+            showNotification('You have 3 new notifications');
+        };
+
+        for (let i = 0; i < closeBtns.length; i++) {
+            closeBtns[i].onclick = function() {
+                this.closest('.modal').style.display = 'none';
+            };
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+
+        // Initialize
+        renderTaskList();
+    </script>
+</body>
+</html>
